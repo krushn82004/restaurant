@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}Recommendations | Restaurant Recommender{% endblock %}
+{% block shell %}
+<header class="topbar">
+    <div class="brand-lockup">
+        <span class="brand-mark">RR</span>
+        <div>
+            <p class="eyebrow">Matched results</p>
+            <h1>{{ name }}</h1>
+        </div>
+    </div>
+</header>
+
+<section class="results-header">
+    <div class="results-copy glass-card hero-copy">
+        <div class="results-copy-head">
+            <div>
+                <p class="eyebrow">Seed restaurant</p>
+                <p class="lead">
+                    Restaurants selected from the same content signature and ranked by similarity score.
+                </p>
+            </div>
+            <span class="seed-badge">Matched profile</span>
+        </div>
+
+        <div class="result-tags applied-tags">
+            <span class="result-tag">Sort: {{ filters.sort_by.replace('_', ' ') if filters and filters.sort_by else 'best match' }}</span>
+            {% if filters and filters.city %}
+            <span class="result-tag">City: {{ filters.city }}</span>
+            {% endif %}
+            {% if filters and filters.cuisine %}
+            <span class="result-tag">Cuisine: {{ filters.cuisine }}</span>
+            {% endif %}
+            {% if filters and filters.min_rating %}
+            <span class="result-tag">Rating: {{ filters.min_rating }}+</span>
+            {% endif %}
+            {% if filters and filters.online_only %}
+            <span class="result-tag">Online only</span>
+            {% endif %}
+            {% if filters and filters.book_only %}
+            <span class="result-tag">Book only</span>
+            {% endif %}
+        </div>
+        {% if error %}
+        <div class="error-banner">{{ error }}</div>
+        {% endif %}
+    </div>
+
+    <div class="selected-summary glass-card">
+        <div class="selected-summary-head">
+            <p class="eyebrow">Seed details</p>
+            <h2>{{ name }}</h2>
+        </div>
+        <div class="summary-item">
+            <span class="summary-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 21s6-5.2 6-11a6 6 0 1 0-12 0c0 5.8 6 11 6 11Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+            </span>
+            <span class="summary-label">Rating</span>
+            <strong>{{ selected.rate }}</strong>
+        </div>
+        <div class="summary-item">
+            <span class="summary-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 6h16M7 6v14m10-14v14M5 10h14M5 14h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="summary-label">Cuisine</span>
+            <strong>{{ selected.cuisines }}</strong>
+        </div>
+        <div class="summary-item">
+            <span class="summary-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 21s6-5.2 6-11a6 6 0 1 0-12 0c0 5.8 6 11 6 11Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="summary-label">Location</span>
+            <strong>{{ selected.location }}</strong>
+        </div>
+        <div class="summary-item">
+            <span class="summary-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 7h16M7 3v4m10-4v4M6 11h4m4 0h4M6 15h4m4 0h4M6 19h4m4 0h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="summary-label">Average cost</span>
+            <strong>{{ selected.cost }}</strong>
+        </div>
+    </div>
+</section>
+
+{% if result %}
+<section class="results-section">
+    <div class="section-heading">
+        <p class="eyebrow">Recommended matches</p>
+        <h2>Restaurants that feel closest to the selected profile.</h2>
+    </div>
+
+    <div class="results-grid">
+        {% for r in result %}
+        {% set cuisine_list = r.cuisines.split(',') %}
+        <article class="result-card glass-card">
+            <div class="result-topline">
+                <span class="score-pill">Match {{ "%.0f"|format(r.score * 100) }}%</span>
+                <span class="rating-pill">{{ r.rate }}</span>
+            </div>
+
+            <div>
+                <div class="result-headline">
+                    <span class="result-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M5 20V8l7-4 7 4v12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    <h2>{{ r.name }}</h2>
+                </div>
+                <p class="result-description">{{ r.cuisines }}</p>
+
+                <div class="result-tags cuisine-tags">
+                    {% for cuisine in cuisine_list[:3] %}
+                    <span class="result-tag">{{ cuisine.strip() }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="result-tags">
+                    <span class="result-tag">Order: {{ r.online_order }}</span>
+                    <span class="result-tag">Book: {{ r.book_table }}</span>
+                </div>
+            </div>
+
+            <div class="meta-grid">
+                <div class="meta-item">
+                    <span class="summary-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 21s6-5.2 6-11a6 6 0 1 0-12 0c0 5.8 6 11 6 11Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    <span class="summary-label">Location</span>
+                    <strong>{{ r.location }}</strong>
+                </div>
+                <div class="meta-item">
+                    <span class="summary-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M4 7h16M7 3v4m10-4v4M6 11h4m4 0h4M6 15h4m4 0h4M6 19h4m4 0h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    <span class="summary-label">Cost</span>
+                    <strong>{{ r.cost }}</strong>
+                </div>
+                <div class="meta-item">
+                    <span class="summary-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M4 20h16M7 20V11m5 9V7m5 13v-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    <span class="summary-label">Votes</span>
+                    <strong>{{ r.votes }}</strong>
+                </div>
+                <div class="meta-item">
+                    <span class="summary-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M6 7h12M6 12h12M6 17h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    <span class="summary-label">Booking</span>
+                    <strong>{{ r.book_table }}</strong>
+                </div>
+            </div>
+
+            <div class="result-footer">
+                <span class="service-pill">Online order: {{ r.online_order }}</span>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% else %}
+<section class="results-section">
+    <article class="result-card glass-card empty-state">
+        <h2>No recommendations yet</h2>
+        <p class="result-description">
+            The selected restaurant did not produce any similar matches. Try another seed restaurant.
+        </p>
+    </article>
+</section>
+{% endif %}
+
+<div class="action-row">
+    <a href="/" class="back-link">Run another search</a>
+</div>
+
+<section class="visual-strip">
+    <article class="visual-card glass-card visual-card-wide">
+        <img src="{{ url_for('static', filename='results-plate.svg') }}" alt="Recommendation summary illustration" class="visual-image">
+        <div class="visual-copy">
+            <p class="eyebrow">Recommendation summary</p>
+            <strong>Selected filters shape the result list before it is shown.</strong>
+        </div>
+    </article>
+</section>
+{% endblock %}

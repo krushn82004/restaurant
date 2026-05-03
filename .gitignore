@@ -1,0 +1,10 @@
+__pycache__
+.pyc
+
+artifacts/
+dataset/
+
+*.csv
+*.pkl
+
+restaurant_levels_ijzcc8oc/

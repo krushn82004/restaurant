@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Restaurant Recommender | Dining Discovery{% endblock %}
+{% block shell %}
+<header class="topbar">
+    <div class="brand-lockup">
+        <span class="brand-mark">RR</span>
+        <div>
+            <p class="eyebrow">Restaurant discovery system</p>
+            <h1>Find places that match the taste profile you already trust.</h1>
+        </div>
+    </div>
+</header>
+
+<section class="hero-panel" id="overview">
+    <div class="hero-copy glass-card">
+        <div>
+            <div class="hero-chip-row">
+                <span class="hero-chip">Content matching</span>
+                <span class="hero-chip muted">Cuisine + location aware</span>
+                <span class="hero-chip muted">Fast recommendations</span>
+            </div>
+            <p class="lead">
+                The system reads restaurant attributes, vectorizes the content, and returns similar places
+                with a cleaner, more human-friendly restaurant discovery flow.
+            </p>
+        </div>
+
+        <div class="stats-grid">
+            <article class="stat-card">
+                <span class="stat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 17h16M6 17V9l6-4 6 4v8M9 17v-4h6v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="stat-value">{{ stats.restaurants if stats else 0 }}</span>
+                <span class="stat-label">Restaurants indexed</span>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 21s6-5.2 6-11a6 6 0 1 0-12 0c0 5.8 6 11 6 11Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                </span>
+                <span class="stat-value">{{ stats.cities if stats else 0 }}</span>
+                <span class="stat-label">Cities covered</span>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 6h16M7 6v14m10-14v14M5 10h14M5 14h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="stat-value">{{ stats.cuisines if stats else 0 }}</span>
+                <span class="stat-label">Cuisine groups</span>
+            </article>
+        </div>
+
+        <div class="hero-footer">
+            <div class="mini-metric">
+                <span class="summary-label">Engine</span>
+                <strong>TF-IDF similarity ranking</strong>
+            </div>
+            <div class="mini-metric">
+                <span class="summary-label">Result set</span>
+                <strong>Top 6 recommendations</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-panel" id="search">
+        <div class="form-card glass-card">
+            <p class="form-kicker">Start here</p>
+            <h2>Select one restaurant as your seed.</h2>
+            <p class="form-note">Pick a restaurant from the catalog and the system will generate similar options.</p>
+
+            <form action="/predict" method="post" class="search-form">
+                <label for="restaurant_input">Restaurant name</label>
+                <div class="input-shell">
+                    <input
+                        list="restaurants-list"
+                        name="restaurant_name"
+                        id="restaurant_input"
+                        placeholder="Type restaurant name"
+                        autocomplete="off"
+                        required
+                    >
+                </div>
+                <datalist id="restaurants-list">
+                    {% for r in restaurants %}
+                    <option value="{{ r }}">
+                    {% endfor %}
+                </datalist>
+
+                <div class="filters-panel">
+                    <div class="filters-heading">
+                        <p class="form-kicker">Discovery filters</p>
+                        <span class="filters-note">Narrow the result set before sorting.</span>
+                    </div>
+
+                    <div class="filters-grid">
+                        <div class="filter-field">
+                            <label for="city_filter">City</label>
+                            <select name="city" id="city_filter">
+                                <option value="">All cities</option>
+                                {% for city in city_list %}
+                                <option value="{{ city }}">{{ city }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="filter-field">
+                            <label for="cuisine_filter">Cuisine keyword</label>
+                            <input type="text" name="cuisine" id="cuisine_filter" placeholder="e.g. North Indian">
+                        </div>
+
+                        <div class="filter-field">
+                            <label for="min_rating">Minimum rating</label>
+                            <select name="min_rating" id="min_rating">
+                                <option value="">Any rating</option>
+                                <option value="3.5">3.5+</option>
+                                <option value="4.0">4.0+</option>
+                                <option value="4.5">4.5+</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-field">
+                            <label for="sort_by">Sort by</label>
+                            <select name="sort_by" id="sort_by">
+                                <option value="best_match">Best match</option>
+                                <option value="top_rated">Top rated</option>
+                                <option value="most_votes">Most votes</option>
+                                <option value="cheapest">Cheapest</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="filter-toggles">
+                        <label class="toggle-pill">
+                            <input type="checkbox" name="online_only">
+                            <span>Online order only</span>
+                        </label>
+                        <label class="toggle-pill">
+                            <input type="checkbox" name="book_only">
+                            <span>Book table only</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="primary-button" id="submit-button">Generate recommendations</button>
+            </form>
+
+            {% if error %}
+            <div class="error-banner">{{ error }}</div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="visual-strip">
+    <article class="visual-card glass-card">
+        <img src="{{ url_for('static', filename='hero-dining.svg') }}" alt="Restaurant discovery illustration" class="visual-image">
+        <div class="visual-copy">
+            <p class="eyebrow">Discovery view</p>
+            <strong>Restaurant matching with a softer, premium visual language.</strong>
+        </div>
+    </article>
+    <article class="visual-card glass-card">
+        <img src="{{ url_for('static', filename='results-plate.svg') }}" alt="Recommendation results illustration" class="visual-image">
+        <div class="visual-copy">
+            <p class="eyebrow">Output view</p>
+            <strong>Search, filter, and sort without losing clarity.</strong>
+        </div>
+    </article>
+</section>
+
+<section class="workflow-panel" id="how-it-works">
+    <div class="section-heading">
+        <p class="eyebrow">How it works</p>
+        <h2>Simple input, structured ranking, clear result cards.</h2>
+    </div>
+
+    <div class="workflow-grid">
+        <article class="workflow-card glass-card">
+            <span class="step-number" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 20V8l7-4 7 4v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <h3>Load the catalog</h3>
+            <p>Restaurant records are cleaned and reduced to the fields that matter for matching.</p>
+        </article>
+        <article class="workflow-card glass-card">
+            <span class="step-number" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M7 6h10M7 12h10M7 18h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Build the profile</h3>
+            <p>Location, cuisine, pricing, and service flags are turned into a compact content signature.</p>
+        </article>
+        <article class="workflow-card glass-card">
+            <span class="step-number" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 15c3-7 13-7 16 0M6 10l3 5 3-6 3 4 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <h3>Rank similar venues</h3>
+            <p>Restaurants are compared using sparse similarity so the closest matches rise to the top.</p>
+        </article>
+        <article class="workflow-card glass-card">
+            <span class="step-number" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Show the output</h3>
+            <p>The UI surfaces the best matches in a readable layout with useful business signals.</p>
+        </article>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const form = document.querySelector(".search-form");
+    const button = document.getElementById("submit-button");
+
+    form?.addEventListener("submit", () => {
+        button?.classList.add("is-loading");
+        if (button) {
+            button.textContent = "Generating...";
+            button.disabled = true;
+        }
+    });
+</script>
+{% endblock %}
